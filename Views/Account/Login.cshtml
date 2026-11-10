@@ -1,0 +1,16 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+<div class="form-card mx-auto">
+    <h2>Login</h2>
+    <form asp-action="Login" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Role" class="form-label">Demo role</label><select asp-for="Role" class="form-select"><option>Admin</option><option>Technician</option></select></div>
+        <button class="btn btn-primary w-100">Continue</button>
+    </form>
+    <p class="small text-muted mt-3">Demo navigation only. Real authentication will be added later.</p>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

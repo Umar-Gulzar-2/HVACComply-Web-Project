@@ -1,0 +1,11 @@
+@model AcUnit
+@{
+    ViewData["Title"] = "Unit Details";
+}
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h1>Unit Details</h1><p class="text-muted">@Model.SerialNumber</p></div><a class="btn btn-primary" asp-controller="ServiceRecords" asp-action="Create" asp-route-unitId="@Model.Id">Add service record</a></div>
+<div class="card mb-4"><div class="card-body"><p><strong>Project:</strong> @ViewBag.Project?.Name</p><p><strong>Model:</strong> @ViewBag.AcModel?.Manufacturer @ViewBag.AcModel?.ModelName</p><p><strong>Refrigerant:</strong> @Model.Refrigerant</p><p><strong>Full charge:</strong> @Model.FullCharge</p><p><strong>Installation:</strong> @Model.InstallationDate.ToShortDateString()</p></div></div>
+<h3>Service history</h3>
+@foreach (var r in (IEnumerable<ServiceRecord>)ViewBag.Records) {
+    <div class="card mb-2"><div class="card-body"><strong>@r.ServiceType</strong> <span class="text-muted float-end">@r.ServiceDate.ToShortDateString()</span><p>@r.WorkPerformed</p><small class="text-muted">Refrigerant added: @r.RefrigerantAdded · Technician: @r.TechnicianName</small></div></div>
+}
+@if (!((IEnumerable<ServiceRecord>)ViewBag.Records).Any()) { <p class="text-muted">No service records yet.</p> }

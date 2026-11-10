@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Home";
+}
+<section class="hero p-4 p-md-5 rounded-4 mb-4">
+    <h1 class="display-5 fw-bold">HVAC Comply</h1>
+    <p class="lead">Manage commercial HVAC projects, equipment, refrigerant service records, and items that need admin review.</p>
+    <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Login">Get started</a>
+</section>
+<div class="row g-3">
+    <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Projects and AC models</h5><p>Manage commercial projects and reusable equipment models.</p></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Equipment history</h5><p>Register units and keep their service records together.</p></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Admin review</h5><p>Review attention cases and record an admin decision.</p></div></div></div>
+</div>
+<div class="alert alert-warning mt-4">Student prototype only. It is not EPA-approved and does not guarantee regulatory compliance.</div>

@@ -1,0 +1,19 @@
+@model ServiceRecord
+@{
+    ViewData["Title"] = "Add Service Record";
+}
+<div class="form-card">
+    <h2>Add service record</h2>
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3"><label class="form-label">AC unit</label><select asp-for="UnitId" class="form-select"><option value="">Select unit</option>@foreach (var u in (IEnumerable<AcUnit>)ViewBag.Units) { <option value="@u.Id">@u.SerialNumber</option> }</select></div>
+        <div class="mb-3"><label asp-for="ServiceType" class="form-label"></label><select asp-for="ServiceType" class="form-select"><option value="">Select type</option><option>Installation</option><option>Repair</option><option>Maintenance</option><option>Refrigerant Service</option><option>Replacement</option></select><span asp-validation-for="ServiceType" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="ServiceDate" class="form-label"></label><input asp-for="ServiceDate" class="form-control" type="date" /></div>
+        <div class="mb-3"><label asp-for="WorkPerformed" class="form-label"></label><textarea asp-for="WorkPerformed" class="form-control" rows="3"></textarea><span asp-validation-for="WorkPerformed" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="RefrigerantAdded" class="form-label"></label><input asp-for="RefrigerantAdded" class="form-control" type="number" step="0.01" /></div>
+        <div class="mb-3"><label asp-for="TestNotes" class="form-label"></label><textarea asp-for="TestNotes" class="form-control" rows="2"></textarea></div>
+        <button class="btn btn-primary">Save record</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,20 @@
+@model IEnumerable<AttentionCase>
+@{
+    ViewData["Title"] = "Compliance Attention";
+}
+<h1>Compliance Attention</h1>
+<p class="text-muted">Manual review list. These items are not automatic regulatory findings.</p>
+@foreach (var item in Model) {
+    <div class="card mb-3"><div class="card-body">
+        <div class="d-flex justify-content-between"><h5>@item.UnitName</h5><span class="badge @(item.Status == "Closed" ? "text-bg-success" : "text-bg-warning")">@item.Status</span></div>
+        <p>@item.Reason</p>
+        @if (item.Status != "Closed") {
+            <form asp-action="Close" method="post" class="row g-2">
+                <input type="hidden" name="id" value="@item.Id" />
+                <div class="col-md-8"><input name="adminDecision" class="form-control" placeholder="Admin decision / reason" /></div>
+                <div class="col-md-4"><button class="btn btn-outline-primary">Close case</button></div>
+            </form>
+        } else { <small class="text-muted">Admin decision: @item.AdminDecision</small> }
+    </div></div>
+}
+@if (!Model.Any()) { <p class="text-muted">No attention cases have been added.</p> }

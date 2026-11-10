@@ -1,0 +1,12 @@
+:root { --navy: #102b46; --blue: #1769aa; }
+body { background: #f5f8fb; color: #243447; }
+.app-navbar { background: var(--navy); }
+.hero { background: linear-gradient(120deg, var(--navy), var(--blue)); color: white; }
+.hero .lead { max-width: 760px; color: #e7f2fb; }
+.card, .stat-card, .form-card { border: 1px solid #e2eaf1; border-radius: 14px; box-shadow: 0 4px 14px rgba(16, 43, 70, .04); }
+.stat-card { background: white; padding: 20px; }
+.stat-card span { display: block; color: #64748b; }
+.stat-card strong { display: block; font-size: 2rem; color: var(--navy); }
+.form-card { background: white; max-width: 620px; padding: 28px; }
+.btn-primary { background: var(--blue); border-color: var(--blue); }
+footer { background: white; }
