@@ -1,6 +1,10 @@
 .vs/
-bin/
-obj/
-.vscode/
+**/bin/
+**/obj/
+**/publish/
 *.user
 *.suo
+*.log
+logs/
+*.db
+appsettings.Local.json

@@ -1,0 +1,21 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Set up your company";
+}
+<section class="auth-cardless auth-register">
+    <div class="auth-logo"><img src="~/images/logo-mark.png" alt="HVAC Comply" /></div>
+    <div class="eyebrow center">COMPANY SETUP</div>
+    <h1>Set up your company</h1>
+    <p class="auth-subtitle">Create the owner account. Your technicians join later with their own sign-ins.</p>
+    <form asp-action="Register" method="post" class="stack-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="FullName"></label><input asp-for="FullName" class="form-control" placeholder="e.g. Marcus Thompson" autocomplete="name" /><span asp-validation-for="FullName" class="field-error"></span>
+        <label asp-for="CompanyName"></label><input asp-for="CompanyName" class="form-control" placeholder="e.g. Summit Commercial HVAC" /><span asp-validation-for="CompanyName" class="field-error"></span>
+        <label asp-for="Email"></label><input asp-for="Email" class="form-control" placeholder="you@company.com" autocomplete="email" /><span asp-validation-for="Email" class="field-error"></span>
+        <label asp-for="Password"></label><input asp-for="Password" class="form-control" placeholder="At least 8 characters" autocomplete="new-password" /><span asp-validation-for="Password" class="field-error"></span>
+        <label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" class="form-control" placeholder="Enter password again" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="field-error"></span>
+        <button class="btn btn-primary btn-wide" type="submit">Create company account <span>→</span></button>
+    </form>
+    <p class="auth-footer">Already have an account? <a asp-action="Login">Sign in</a></p>
+</section>

@@ -1,8 +1,0 @@
-@model IEnumerable<ServiceRecord>
-@{
-    ViewData["Title"] = "Service Records";
-}
-<div class="d-flex justify-content-between align-items-center mb-3"><h1>Service Records</h1><a class="btn btn-primary" asp-action="Create">Add record</a></div>
-<table class="table table-hover"><thead><tr><th>Date</th><th>Unit ID</th><th>Type</th><th>Work performed</th><th>Refrigerant added</th><th>Technician</th></tr></thead><tbody>
-@foreach (var r in Model) { <tr><td>@r.ServiceDate.ToShortDateString()</td><td>@r.UnitId</td><td>@r.ServiceType</td><td>@r.WorkPerformed</td><td>@r.RefrigerantAdded</td><td>@r.TechnicianName</td></tr> }
-</tbody></table>

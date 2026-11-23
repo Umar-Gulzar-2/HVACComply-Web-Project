@@ -1,5 +1,2 @@
-@{
-    ViewData["Title"] = "Error";
-}
-<h1>Something went wrong.</h1>
-<a class="btn btn-primary" asp-controller="Home" asp-action="Index">Return home</a>
+@{ ViewData["Title"] = "Something went wrong"; }
+<section class="empty-page"><div class="empty-icon">!</div><h1>Something went wrong</h1><p>The request could not be completed. Return to the workspace and try again.</p><a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Back to workspace</a></section>

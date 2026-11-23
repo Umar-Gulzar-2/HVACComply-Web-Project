@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace HVACComply.Controllers;
+namespace HvacComply.Web.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index() => View();
+    public IActionResult Index() => User.Identity?.IsAuthenticated == true
+        ? RedirectToAction("Index", "Dashboard")
+        : RedirectToAction("Login", "Account");
+
     public IActionResult Error() => View();
 }

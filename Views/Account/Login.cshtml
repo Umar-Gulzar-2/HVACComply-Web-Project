@@ -1,16 +1,25 @@
 @model LoginViewModel
 @{
-    ViewData["Title"] = "Login";
+    ViewData["Title"] = "Sign in";
 }
-<div class="form-card mx-auto">
-    <h2>Login</h2>
-    <form asp-action="Login" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="Role" class="form-label">Demo role</label><select asp-for="Role" class="form-select"><option>Admin</option><option>Technician</option></select></div>
-        <button class="btn btn-primary w-100">Continue</button>
+<section class="auth-cardless">
+    <div class="auth-logo"><img src="~/images/logo-mark.png" alt="HVAC Comply" /></div>
+    <div class="eyebrow center">HVAC COMPLY</div>
+    <h1>Welcome back</h1>
+    <p class="auth-subtitle">Sign in to continue to your company workspace.</p>
+    <form asp-action="Login" method="post" class="stack-form">
+        @Html.AntiForgeryToken()
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control" placeholder="you@company.com" autocomplete="username" />
+        <span asp-validation-for="Email" class="field-error"></span>
+        <label asp-for="Password"></label>
+        <input asp-for="Password" class="form-control" placeholder="Enter your password" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+        <label class="check-row"><input asp-for="RememberMe" /> Keep me signed in</label>
+        <button class="btn btn-primary btn-wide" type="submit">Sign in <span>→</span></button>
     </form>
-    <p class="small text-muted mt-3">Demo navigation only. Real authentication will be added later.</p>
-</div>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+    <p class="auth-footer">New company? <a asp-action="Register">Create your company account</a></p>
+    <div class="demo-hint"><strong>Demo access</strong><br />Admin: marcus@summitcommercial.example<br />Technician: james.rivera@summitcommercial.example<br />Password for both: <code>Demo@12345</code></div>
+</section>

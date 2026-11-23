@@ -1,0 +1,59 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Home";
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var firstName = (User.FindFirst("full_name")?.Value ?? "there").Split(' ')[0];
+}
+<section class="page-wrap">
+    <div class="page-heading greeting-heading">
+        <div><h1>Good @(DateTime.Now.Hour < 12 ? "morning" : DateTime.Now.Hour < 17 ? "afternoon" : "evening"), @firstName</h1>
+        <p>@DateTime.Now.ToString("dddd, MMMM d") <span>·</span> @Model.Company.Name</p></div>
+    </div>
+
+    @if (isAdmin)
+    {
+        <a asp-controller="Attention" asp-action="Index" class="attention-hero">
+            <div class="attention-number">@Model.OpenCases</div>
+            <div class="attention-copy"><strong>@(Model.OpenCases == 1 ? "case needs" : "cases need") review</strong><span>Tap to review and resolve</span></div>
+            <span class="hero-chevron">›</span>
+        </a>
+        <div class="stat-strip">
+            <div class="stat-cell"><strong>@Model.ActiveProjects</strong><span>Projects</span></div>
+            <div class="stat-cell"><strong>@Model.ActiveTechnicians</strong><span>Team</span></div>
+            <div class="stat-cell"><strong>@Model.Units</strong><span>Units</span></div>
+            <div class="stat-cell"><strong>@Model.Records</strong><span>Records</span></div>
+        </div>
+        <div class="section-heading"><span>MANAGE</span></div>
+        <div class="manage-grid">
+            <a class="manage-tile" asp-controller="Records" asp-action="Index"><span class="tile-icon navy">▤</span><strong>Service history</strong><small>By project · EPA report</small></a>
+            <a class="manage-tile" asp-controller="Projects" asp-action="Index"><span class="tile-icon navy">▦</span><strong>Catalog</strong><small>Sites and AC models</small></a>
+            <a class="manage-tile" asp-controller="Team" asp-action="Index"><span class="tile-icon navy">♙</span><strong>Technicians</strong><small>Accounts and access</small></a>
+            <a class="manage-tile" asp-controller="Attention" asp-action="Index"><span class="tile-icon amber">⚑</span><strong>Attention</strong><small>@Model.OpenCases open cases</small></a>
+        </div>
+    }
+    else
+    {
+        <a asp-controller="Service" asp-action="Create" class="primary-action">
+            <span class="action-icon">▤</span><span class="action-copy"><strong>Log a service visit</strong><small>Record work on a unit</small></span><span class="action-arrow">→</span>
+        </a>
+        <a asp-controller="Equipment" asp-action="Install" class="secondary-action">
+            <span class="secondary-icon">❄</span><span class="action-copy"><strong>Install a unit</strong><small>First-time install · unit ID assigned</small></span><span class="action-arrow muted">›</span>
+        </a>
+        @if (Model.OpenCases > 0)
+        {
+            <a asp-controller="Attention" asp-action="Index" class="drill-row warning-row"><span class="row-icon amber">⚑</span><span class="row-main"><strong>@Model.OpenCases case@(Model.OpenCases == 1 ? "" : "s") await admin review</strong><small>Open review queue · view only</small></span><span class="chevron">›</span></a>
+        }
+        <div class="section-heading section-action"><span>RECENT WORK</span><a asp-controller="Records" asp-action="Index">View all</a></div>
+        @if (Model.RecentRecords.Count == 0)
+        {
+            <div class="empty-state"><div class="empty-icon">▤</div><strong>No visits recorded yet</strong><p>Your latest work will appear here.</p></div>
+        }
+        else
+        {
+            @foreach (var record in Model.RecentRecords)
+            {
+                <a asp-controller="Units" asp-action="Details" asp-route-id="@record.UnitNumber" class="drill-row"><span class="row-icon teal">@(record.Type == "Repair" ? "⚒" : record.Type == "Refrigerant Service" ? "❄" : "▤")</span><span class="row-main"><strong>@record.Type — @record.UnitNumber</strong><small>@record.ProjectName · @record.Technician</small><em>@record.ServiceDate.ToString("MMM d, yyyy")</em></span><span class="chevron">›</span></a>
+            }
+        }
+    }
+</section>

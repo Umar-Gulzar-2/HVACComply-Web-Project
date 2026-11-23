@@ -1,0 +1,28 @@
+@model ModelsPageViewModel
+@{
+    ViewData["Title"] = "AC Models";
+}
+<section class="page-wrap">
+    @Html.AntiForgeryToken()
+    <div class="page-heading"><div><div class="eyebrow">COMPANY CATALOG</div><h1>AC models</h1><p>Equipment specifications technicians can select when installing a unit.</p></div><a asp-controller="Projects" asp-action="Index" class="btn btn-secondary">Job sites</a></div>
+    <div class="segmented-tabs"><a class="segment" asp-controller="Projects" asp-action="Index">Projects</a><a class="segment active" asp-action="Models">AC Models <span>@Model.Models.Count</span></a></div>
+    <div class="form-card compact-form">
+        <h2>Add an AC model</h2>
+        <form asp-action="AddModel" method="post" data-ajax-form class="inline-form">
+            @Html.AntiForgeryToken()
+            <div><label>Manufacturer</label><input name="Manufacturer" class="form-control" required placeholder="e.g. Carrier" /></div>
+            <div><label>Model</label><input name="Model" class="form-control" required placeholder="e.g. 48TC*24" /></div>
+            <div><label>Equipment type</label><select name="EquipmentType" class="form-control"><option>Rooftop Unit</option><option>Split System</option><option>VRF</option><option>Chiller</option><option>Other</option></select></div>
+            <div><label>Capacity <span class="optional">OPTIONAL</span></label><input name="Capacity" class="form-control" placeholder="20 tons" /></div>
+            <button class="btn btn-primary" type="submit">＋ Add model</button>
+        </form><div class="ajax-message" aria-live="polite"></div>
+    </div>
+    <div class="section-heading"><span>MODEL REGISTER (@Model.Models.Count)</span></div>
+    <div class="list-card">
+    @foreach(var m in Model.Models)
+    {
+        <div class="catalog-row"><span class="row-icon teal">❄</span><div class="row-main"><div class="row-title-line"><strong>@m.Manufacturer @m.Model</strong><span class="badge @(m.Status=="active"?"badge-success":"badge-neutral")">@(m.Status=="active"?"Active":"Inactive")</span></div><small>@m.EquipmentType@(string.IsNullOrWhiteSpace(m.Capacity)?"":" · "+m.Capacity)</small><div class="micro-facts"><span>@m.InstalledCount installed unit@(m.InstalledCount==1?"":"s")</span></div></div><div class="row-actions"><a asp-action="EditModel" asp-route-id="@m.Id" class="text-action">Edit</a><button type="button" class="text-action" data-post-url="@Url.Action("ToggleModel")" data-id="@m.Id" data-confirm="@(m.Status=="active"?"Deactivate this model?":"Reactivate this model?")">@(m.Status=="active"?"Deactivate":"Reactivate")</button><button type="button" class="text-action danger-action" data-post-url="@Url.Action("DeleteModel")" data-id="@m.Id" data-confirm="Permanently delete this AC model? This also deletes its installed units, service history and attention cases. This cannot be undone.">Delete permanently</button></div></div>
+    }
+    @if(Model.Models.Count==0){<div class="empty-state"><strong>No AC models yet</strong><p>Add a model above to make it available during unit installation.</p></div>}
+    </div>
+</section>

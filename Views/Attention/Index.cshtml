@@ -1,20 +1,16 @@
-@model IEnumerable<AttentionCase>
+@model AttentionPageViewModel
 @{
-    ViewData["Title"] = "Compliance Attention";
+    ViewData["Title"] = "Attention";
+    var isAdmin = User.IsInRole(AppRoles.Admin);
 }
-<h1>Compliance Attention</h1>
-<p class="text-muted">Manual review list. These items are not automatic regulatory findings.</p>
-@foreach (var item in Model) {
-    <div class="card mb-3"><div class="card-body">
-        <div class="d-flex justify-content-between"><h5>@item.UnitName</h5><span class="badge @(item.Status == "Closed" ? "text-bg-success" : "text-bg-warning")">@item.Status</span></div>
-        <p>@item.Reason</p>
-        @if (item.Status != "Closed") {
-            <form asp-action="Close" method="post" class="row g-2">
-                <input type="hidden" name="id" value="@item.Id" />
-                <div class="col-md-8"><input name="adminDecision" class="form-control" placeholder="Admin decision / reason" /></div>
-                <div class="col-md-4"><button class="btn btn-outline-primary">Close case</button></div>
-            </form>
-        } else { <small class="text-muted">Admin decision: @item.AdminDecision</small> }
-    </div></div>
-}
-@if (!Model.Any()) { <p class="text-muted">No attention cases have been added.</p> }
+<section class="page-wrap">
+    <div class="page-heading"><div><div class="eyebrow">REVIEW QUEUE</div><h1>Attention</h1><p>@(isAdmin ? "Review and resolve service records that need a second look." : "Cases raised from your service work. The administrator owns resolution.")</p></div></div>
+    <div class="filter-chips"><a class="filter-chip @(Model.Filter=="open"?"selected":"")" asp-action="Index" asp-route-filter="open">Open</a><a class="filter-chip @(Model.Filter=="resolved"?"selected":"")" asp-action="Index" asp-route-filter="resolved">Resolved</a><a class="filter-chip @(Model.Filter=="all"?"selected":"")" asp-action="Index" asp-route-filter="all">All</a></div>
+    <div class="list-card case-list">
+    @foreach(var c in Model.Cases)
+    {
+        <article class="case-row" data-case-id="@c.Id"><div class="case-marker @(c.Priority=="high"?"high":c.Priority=="medium"?"medium":"low")">⚑</div><div class="row-main"><div class="row-title-line"><strong>@c.Title</strong><span class="badge @(c.Status=="open"?"badge-warning":"badge-success")">@(c.Status=="open"?"Open":"Resolved")</span></div><small>@c.ProjectName · @c.UnitNumber</small><p>@c.Reason</p><div class="micro-facts"><span>@c.Technician</span><span>@c.Created.ToString("MMM d, yyyy")</span><span class="priority-text">@c.Priority priority</span></div></div>@if(isAdmin && c.Status=="open"){<button type="button" class="btn btn-secondary btn-small" data-post-url="@Url.Action("Resolve")" data-id="@c.Id" data-confirm="Mark this case as resolved?">Resolve</button>}</article>
+    }
+    @if(Model.Cases.Count==0){<div class="empty-state"><div class="empty-icon">✓</div><strong>Nothing to review</strong><p>@(Model.Filter=="open"?"The review queue is clear.":"No cases match this filter.")</p></div>}
+    </div>
+</section>

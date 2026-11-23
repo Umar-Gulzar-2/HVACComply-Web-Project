@@ -1,0 +1,19 @@
+@model InstallUnitViewModel
+@{
+    ViewData["Title"] = "Install a unit";
+}
+<section class="page-wrap narrow-wrap">
+    <a asp-controller="Dashboard" asp-action="Index" class="back-link">‹ Home</a>
+    <div class="page-heading"><div><div class="eyebrow">APPLIANCE REGISTER</div><h1>Install a unit</h1><p>Register the appliance, capture its nameplate details and assign its permanent unit ID.</p></div></div>
+    <form asp-action="Install" method="post" class="form-card">
+        @Html.AntiForgeryToken()<div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="form-group"><label asp-for="ProjectId">Job site</label><select asp-for="ProjectId" class="form-control"><option value="">Choose the job site</option>@foreach(var p in Model.Projects){<option value="@p.Id">@p.Name</option>}</select><span asp-validation-for="ProjectId" class="field-error"></span></div>
+        <div class="form-group"><label asp-for="ModelId">AC model</label><select asp-for="ModelId" class="form-control"><option value="">Choose from the company catalog</option>@foreach(var m in Model.Models){<option value="@m.Id">@m.Manufacturer @m.Model · @m.EquipmentType@(string.IsNullOrWhiteSpace(m.Capacity)?"":" · "+m.Capacity)</option>}</select><span asp-validation-for="ModelId" class="field-error"></span></div>
+        <div class="form-group"><label asp-for="SerialNumber">Serial number</label><input asp-for="SerialNumber" class="form-control" placeholder="e.g. SN-CAR-8841207" /><span asp-validation-for="SerialNumber" class="field-error"></span></div>
+        <div class="form-group"><label asp-for="InstallDate">Install date</label><input asp-for="InstallDate" type="date" class="form-control" /><span asp-validation-for="InstallDate" class="field-error"></span></div>
+        <div class="subsection-heading">REFRIGERANT & NAMEPLATE CHARGE</div>
+        <div class="form-grid"><div><label asp-for="Refrigerant">Refrigerant</label><select asp-for="Refrigerant" class="form-control"><option>R-410A</option><option>R-454B</option><option>R-32</option><option>R-134a</option><option>R-22</option><option>Other</option></select></div><div><label asp-for="FullCharge">Full charge</label><input asp-for="FullCharge" class="form-control" placeholder="e.g. 18.5 lbs" /></div></div>
+        <div class="notice notice-info">The first-time installation is automatically added to this appliance's history. Factory charge is not counted as refrigerant added during a service visit.</div>
+        <div class="form-actions"><a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Cancel</a><button class="btn btn-primary" type="submit">Complete installation</button></div>
+    </form>
+</section>

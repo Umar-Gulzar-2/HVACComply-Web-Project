@@ -1,0 +1,60 @@
+@model ServiceFormViewModel
+@{
+    ViewData["Title"] = "Log a service visit";
+    var projects = ViewBag.Projects as IReadOnlyList<Project> ?? Array.Empty<Project>();
+    var selectedUnit = ViewBag.SelectedUnit as AcUnit;
+}
+<section class="page-wrap narrow-wrap">
+    <a asp-controller="Dashboard" asp-action="Index" class="back-link">‹ Home</a>
+    <div class="page-heading"><div><div class="eyebrow">FIELD SERVICE</div><h1>Log a service visit</h1><p>Choose the job site and appliance. The signed-in technician and service date are recorded with the visit.</p></div></div>
+    <form asp-action="Create" method="post" class="form-card" data-service-form>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="form-group"><label asp-for="ProjectId">Job site</label><select asp-for="ProjectId" class="form-control" id="project-select"><option value="">Choose the job site</option>@foreach(var p in projects){<option value="@p.Id">@p.Name</option>}</select><span asp-validation-for="ProjectId" class="field-error"></span></div>
+        <div class="form-group"><label asp-for="UnitId">Appliance</label><select asp-for="UnitId" class="form-control" id="unit-select" disabled><option value="">Choose a job site first</option></select><span asp-validation-for="UnitId" class="field-error"></span></div>
+        <div id="unit-preview" class="unit-preview @(selectedUnit is null?"hidden":"")">@if(selectedUnit is not null){<strong>@selectedUnit.Manufacturer @selectedUnit.ModelName</strong><span>@selectedUnit.UnitNumber · Serial @selectedUnit.SerialNumber</span>}</div>
+        <div class="form-group"><label asp-for="Type">Service type</label><select asp-for="Type" class="form-control">@foreach(string type in (string[])ViewBag.ServiceTypes){<option value="@type">@type</option>}</select></div>
+        <div class="form-group"><label asp-for="ServiceDate">Date of service</label><input asp-for="ServiceDate" type="date" class="form-control" /></div>
+        <div class="form-group"><label asp-for="WorkPerformed">Work performed</label><textarea asp-for="WorkPerformed" class="form-control" rows="4" placeholder="Describe the work completed, readings, tests and parts…"></textarea><span asp-validation-for="WorkPerformed" class="field-error"></span></div>
+        <div class="subsection-heading">REFRIGERANT</div>
+        <div class="form-grid"><div><label asp-for="RefrigerantQuantity">Quantity added (lbs)</label><input asp-for="RefrigerantQuantity" type="number" min="0" step="0.1" class="form-control" placeholder="0" /></div><div><label asp-for="RefrigerantType">Type</label><select asp-for="RefrigerantType" class="form-control">@foreach(string r in (string[])ViewBag.Refrigerants){<option>@r</option>}</select></div></div>
+        <div class="form-group"><label asp-for="Notes">Notes <span class="optional">OPTIONAL</span></label><textarea asp-for="Notes" class="form-control" rows="3" placeholder="Readings, leak check, parts, follow-up…"></textarea></div>
+        <div class="notice notice-info">Service visits are append-only. Once saved, the record stays in the appliance history for compliance review.</div>
+        <div class="form-actions"><a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Cancel</a><button class="btn btn-primary" type="submit">Save visit</button></div>
+    </form>
+</section>
+@section Scripts {
+<script>
+(() => {
+ const project = document.getElementById('project-select');
+ const unit = document.getElementById('unit-select');
+ const preview = document.getElementById('unit-preview');
+ if (!project || !unit) return;
+ let preselected = '@Model.UnitId';
+ async function loadUnits() {
+   unit.innerHTML = '<option value="">Loading appliances…</option>';
+   unit.disabled = true;
+   preview.classList.add('hidden');
+   if (!project.value) { unit.innerHTML = '<option value="">Choose a job site first</option>'; return; }
+   try {
+     const response = await fetch('@Url.Action("UnitsByProject", "Equipment")?projectId=' + encodeURIComponent(project.value));
+     const items = await response.json();
+     unit.innerHTML = '<option value="">Choose an appliance</option>';
+     items.forEach(x => { const option = document.createElement('option'); option.value=x.id; option.textContent=x.label; option.dataset.serial=x.serialNumber; unit.appendChild(option); });
+     unit.disabled = false;
+     if (preselected) { unit.value = preselected; preselected = ''; }
+     updatePreview();
+   } catch { unit.innerHTML = '<option value="">Could not load appliances</option>'; }
+ }
+ function updatePreview() {
+   const option = unit.selectedOptions[0];
+   if (!option || !option.value) { preview.classList.add('hidden'); return; }
+   preview.textContent = option.textContent + ' · Serial ' + option.dataset.serial;
+   preview.classList.remove('hidden');
+ }
+ project.addEventListener('change', loadUnits);
+ unit.addEventListener('change', updatePreview);
+ if (project.value) loadUnits();
+})();
+</script>
+}
