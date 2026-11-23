@@ -145,18 +145,7 @@ The following steps keep the existing repository and its Git history. They do no
 
    `robocopy` exit codes 0–7 indicate a successful copy (possibly with copied or extra files); 8 or higher indicates a copy error. Do not copy a nested `HvacComplyWeb` folder into the repo; copy its contents so the `.sln` is at the repository root.
 
-5. Review what will be committed, then commit and push:
 
-   ```powershell
-   git status
-   git add -A
-   git commit -m "Replace Car Rental MVC with HVAC Comply .NET 10 MVC"
-   git push origin main
-   ```
-
-6. Refresh the existing repository page. It should now contain `HvacComply.Web.sln`, `HvacComply.Web.csproj`, `Controllers`, `Models`, `Views`, `Repositories`, `Database`, and `wwwroot`.
-
-If `git push` says the branch is not `main`, run `git branch --show-current` and use that branch name in the push command. Do not delete the `.git` folder: that folder keeps the connection to your existing GitHub repository.
 
 ## Build and smoke test
 
