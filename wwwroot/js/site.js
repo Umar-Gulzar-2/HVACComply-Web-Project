@@ -65,6 +65,32 @@
     });
   });
 
+  // Real-time company notifications. The server authorizes the connection and assigns the company group.
+  if (window.signalR && document.body.classList.contains('app-shell')) {
+    const connection = new signalR.HubConnectionBuilder()
+      .withUrl('/hubs/company-notifications')
+      .withAutomaticReconnect()
+      .build();
+    connection.on('CompanyNotification', (notification) => {
+      const badge = document.getElementById('notification-count');
+      if (badge && notification && notification.openCases !== undefined) {
+        badge.textContent = String(notification.openCases);
+        badge.hidden = Number(notification.openCases) < 1;
+      }
+      if (notification && notification.message) {
+        const toast = document.getElementById('live-notification');
+        if (toast) {
+          toast.textContent = notification.title ? `${notification.title}: ${notification.message}` : notification.message;
+          toast.hidden = false;
+          window.clearTimeout(toast.dismissTimer);
+          toast.dismissTimer = window.setTimeout(() => { toast.hidden = true; }, 6000);
+        }
+        window.dispatchEvent(new CustomEvent('hvac:notification', { detail: notification }));
+      }
+    });
+    connection.start().catch((error) => console.warn('Live notifications unavailable:', error));
+  }
+
   document.querySelectorAll('[data-local-filter]').forEach((input) => {
     const target = document.querySelector(input.dataset.localFilter);
     if (!target) return;

@@ -2,7 +2,7 @@ using HvacComply.Web.Models;
 
 namespace HvacComply.Web.Repositories.Interfaces;
 
-public interface IEquipmentRepository
+public interface IEquipmentRepository : IRepository<AcModel>
 {
     Task<IReadOnlyList<AcModel>> GetModelsAsync(string companyId, bool activeOnly = false);
     Task<AcModel?> GetModelAsync(string companyId, string modelId);

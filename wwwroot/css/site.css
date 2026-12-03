@@ -283,3 +283,10 @@ textarea.form-control { resize: vertical; min-height: 84px; }
   .unit-hero { padding: 16px; }
   .auth-main { align-items: flex-start; padding-top: 45px; }
 }
+
+/* SignalR notification badge */
+.notification-link { position: relative; display: inline-flex; align-items: center; gap: 7px; }
+.notification-count { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #d95d48; color: #fff; font-size: 11px; font-weight: 700; line-height: 1; }
+
+.live-notification { position: fixed; right: 22px; bottom: 22px; z-index: 1000; max-width: min(420px, calc(100vw - 32px)); padding: 14px 18px; border-radius: 12px; background: #142c3a; color: #fff; box-shadow: 0 12px 36px rgba(0,0,0,.22); font-size: 14px; }
+.live-notification[hidden] { display: none; }

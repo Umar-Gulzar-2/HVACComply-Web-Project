@@ -5,7 +5,7 @@ using HvacComply.Web.Repositories.Interfaces;
 
 namespace HvacComply.Web.Repositories;
 
-public sealed class AttentionRepository(IDbConnectionFactory factory) : IAttentionRepository
+public sealed class AttentionRepository(IDbConnectionFactory factory) : Repository<AttentionCase>(factory, "AttentionCases"), IAttentionRepository
 {
     public async Task<IReadOnlyList<AttentionCase>> GetAllAsync(string companyId, string status = "all")
     {

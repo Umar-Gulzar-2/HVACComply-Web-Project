@@ -42,6 +42,7 @@ public class ProjectsController(
     [HttpGet]
     public async Task<IActionResult> Edit(string id)
     {
+        HttpContext.Session.SetString("LastProjectId", id);
         var project = await projects.GetByIdAsync(CompanyId, id);
         if (project is null) return NotFound();
         return View("Form", new ProjectFormViewModel { Id = project.Id, Name = project.Name, Address = project.Address, Contact = project.Contact });

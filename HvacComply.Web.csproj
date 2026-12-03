@@ -10,6 +10,7 @@
     <PackageReference Include="Dapper" Version="2.1.100" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Azure.SignalR" Version="1.34.0" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Database\Schema.sql" CopyToOutputDirectory="PreserveNewest" />

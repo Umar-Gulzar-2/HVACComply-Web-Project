@@ -6,7 +6,7 @@ using HvacComply.Web.Repositories.Interfaces;
 
 namespace HvacComply.Web.Repositories;
 
-public sealed class ProjectRepository(IDbConnectionFactory factory) : IProjectRepository
+public sealed class ProjectRepository(IDbConnectionFactory factory) : Repository<Project>(factory, "Projects"), IProjectRepository
 {
     public async Task<IReadOnlyList<Project>> GetAllAsync(string companyId, string? query = null, string status = "all")
     {

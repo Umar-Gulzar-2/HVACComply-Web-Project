@@ -83,3 +83,15 @@ Sign in as `marcus@summitcommercial.example` (Development seed password: `Demo@1
 - [ ] In a disposable test database only, delete a project with installed units; confirm its units, service records and related attention cases are removed.
 
 **Destructive-delete note:** project and AC model deletion is a permanent cascade. Never use real compliance records for delete testing. Use a disposable local database and sample records. Technician deletion does not delete historical service-record text; it clears the Identity account reference only.
+
+
+## Additional feature checks
+
+- [ ] Sign in as Admin and Technician in two browser sessions for the same company.
+- [ ] Confirm the shared navbar Notifications View Component displays the current open-attention count.
+- [ ] Resolve an attention case as Admin; confirm the count refreshes without manually reloading the other browser session.
+- [ ] Save a technician service record; confirm the other connected company session receives a live notification event and the badge stays accurate.
+- [ ] Visit a project edit page, then open Equipment → Install without a project query parameter; confirm the last project is preselected.
+- [ ] Confirm the open-attention count is served from memory cache and is refreshed after resolving a case.
+- [ ] Review `IRepository<T>` / `Repository<T>` and confirm specialized repositories still use company-scoped methods for user-facing CRUD.
+- [ ] For Azure deployment, set `ConnectionStrings__DefaultConnection` and optionally `Azure__SignalR__ConnectionString` in App Service settings; verify no credentials are committed.

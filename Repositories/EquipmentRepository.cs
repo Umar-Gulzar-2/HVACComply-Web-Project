@@ -6,7 +6,7 @@ using HvacComply.Web.Repositories.Interfaces;
 
 namespace HvacComply.Web.Repositories;
 
-public sealed class EquipmentRepository(IDbConnectionFactory factory) : IEquipmentRepository
+public sealed class EquipmentRepository(IDbConnectionFactory factory) : Repository<AcModel>(factory, "AcModels"), IEquipmentRepository
 {
     public async Task<IReadOnlyList<AcModel>> GetModelsAsync(string companyId, bool activeOnly = false)
     {

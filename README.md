@@ -119,34 +119,16 @@ For a local classroom demonstration, F5 / IIS Express is the simplest route. Ful
 
 ## Replace the contents of your existing GitHub repository
 
-The following steps keep the existing repository and its Git history. They do not create a new GitHub repository and do not use `git push --force`.
+The current target repository is `https://github.com/Umar-Gulzar-2/HVACComply-Web-Project`.
 
-1. Extract this ZIP. The source folder should contain `HvacComply.Web.sln` at its root. For example, use `C:\Projects\HvacComplyWeb`.
-2. Open a PowerShell terminal in a separate parent folder where you want the local clone, then run:
+Use the included `replace_HVACComply_repo.ps1` script from the ZIP. It uses the existing local Git clone path supplied for this project, verifies the `origin` URL, refuses to overwrite uncommitted work, fast-forwards from `origin/main`, preserves `.git`, replaces the tracked project files, and pushes a normal commit (no force push). Review the script before running it. It assumes the old local clone is at:
 
-   ```powershell
-   git clone https://github.com/Umar-Gulzar-2/HW4-CarRentalMVC.git
-   cd HW4-CarRentalMVC
-   ```
+`U:\5th-Semester\Web Development\Sem-Project\HVAC-Comply-MVC-Minimal\HVAC-Comply-MVC-Minimal`
 
-3. Remove the old repository files but keep its hidden `.git` folder:
+and the new extracted source is at:
 
-   ```powershell
-   Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
-   ```
+`U:\5th-Semester\Web Development\Sem-Project\HvacComplyWeb_MVC_NET10_CRUD\HvacComplyWeb`
 
-4. Copy the contents of the extracted `HvacComplyWeb` source folder into the cloned repository. Replace the example source path with your actual extracted path:
-
-   ```powershell
-   $source = 'C:\Projects\HvacComplyWeb'
-   $destination = (Get-Location).Path
-   robocopy $source $destination /E /XD .vs bin obj publish
-   ```
-
-   `robocopy` exit codes 0–7 indicate a successful copy (possibly with copied or extra files); 8 or higher indicates a copy error. Do not copy a nested `HvacComplyWeb` folder into the repo; copy its contents so the `.sln` is at the repository root.
+If your folders are elsewhere, edit the two path variables at the top of the script. The commit message is `Deliverable 3 - HVAC Comply MVC .NET 10 CRUD + Generic Repository + SignalR + Azure - 03 December 2026`.
 
 
-
-## Build and smoke test
-
-This deliverable was source-reviewed and packaged in an environment without the .NET SDK or SQL Server, so a successful compile or live database test could not be run here. Install the .NET 10 SDK and SQL Server LocalDB on Windows, then run the checklist in `docs/TEST-CHECKLIST.md`. The app initializes its Identity and business schemas on first start. For the first local run use the Development launch profile so the sample data and demo accounts are seeded.

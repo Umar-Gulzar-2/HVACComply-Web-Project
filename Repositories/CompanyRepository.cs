@@ -5,7 +5,7 @@ using HvacComply.Web.Repositories.Interfaces;
 
 namespace HvacComply.Web.Repositories;
 
-public sealed class CompanyRepository(IDbConnectionFactory factory) : ICompanyRepository
+public sealed class CompanyRepository(IDbConnectionFactory factory) : Repository<Company>(factory, "Companies"), ICompanyRepository
 {
     public async Task<Company?> GetAsync(string id)
     {

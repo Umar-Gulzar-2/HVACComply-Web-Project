@@ -22,8 +22,11 @@ public class Project
     public string Address { get; set; } = "";
     public string Status { get; set; } = "active";
     public string Contact { get; set; } = "";
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
     public int UnitCount { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
     public int RecordCount { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
     public DateTime? LastService { get; set; }
 }
 
@@ -36,6 +39,7 @@ public class AcModel
     public string EquipmentType { get; set; } = "";
     public string Capacity { get; set; } = "";
     public string Status { get; set; } = "active";
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
     public int InstalledCount { get; set; }
 }
 
