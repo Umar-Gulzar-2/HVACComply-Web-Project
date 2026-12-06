@@ -12,8 +12,12 @@ public class ProjectsController(
     UserManager<ApplicationUser> userManager,
     IProjectRepository projects) : BaseController(userManager)
 {
-    public async Task<IActionResult> Index(string? q, string status = "all")
+    public async Task<IActionResult> Index(string? q, string? status = null)
     {
+        // Session remembers the last project status filter for this browser session.
+        status ??= HttpContext.Session.GetString("projects.status") ?? "all";
+        status = status is "all" or "active" or "inactive" ? status : "all";
+        HttpContext.Session.SetString("projects.status", status);
         var list = await projects.GetAllAsync(CompanyId, q, status);
         return View(new ProjectsPageViewModel { Projects = list.ToList(), Query = q ?? "", Status = status });
     }
@@ -42,7 +46,6 @@ public class ProjectsController(
     [HttpGet]
     public async Task<IActionResult> Edit(string id)
     {
-        HttpContext.Session.SetString("LastProjectId", id);
         var project = await projects.GetByIdAsync(CompanyId, id);
         if (project is null) return NotFound();
         return View("Form", new ProjectFormViewModel { Id = project.Id, Name = project.Name, Address = project.Address, Contact = project.Contact });

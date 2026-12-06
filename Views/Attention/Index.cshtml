@@ -14,3 +14,21 @@
     @if(Model.Cases.Count==0){<div class="empty-state"><div class="empty-icon">✓</div><strong>Nothing to review</strong><p>@(Model.Filter=="open"?"The review queue is clear.":"No cases match this filter.")</p></div>}
     </div>
 </section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@10.0.0/dist/browser/signalr.min.js"></script>
+    <script>
+        (function () {
+            if (!window.signalR) return;
+            const connection = new signalR.HubConnectionBuilder().withUrl("/hubs/review").withAutomaticReconnect().build();
+            connection.on("ReviewUpdated", function (event) {
+                const notice = document.createElement("div");
+                notice.className = "signalr-review-toast";
+                notice.textContent = (event.title || "Review update") + ": " + (event.message || "The review queue changed.");
+                document.querySelector(".app-main")?.prepend(notice);
+                window.setTimeout(() => notice.remove(), 6500);
+            });
+            connection.start().catch(error => console.warn("Review notifications unavailable", error));
+        })();
+    </script>
+}

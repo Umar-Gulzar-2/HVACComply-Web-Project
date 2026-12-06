@@ -117,18 +117,83 @@ For a local classroom demonstration, F5 / IIS Express is the simplest route. Ful
 - Review company-level authorization and grant only the permissions required for your deployment.
 
 
-## Replace the contents of your existing GitHub repository
+## Replace your existing HVACComply-Web-Project repository
 
-The current target repository is `https://github.com/Umar-Gulzar-2/HVACComply-Web-Project`.
+The PowerShell script supplied with this deliverable targets your previously confirmed local folders and repository. It preserves `.git` and the existing Git history, replaces the old files, and uses the required commit message `D4 submission 3 Dec 26`.
 
-Use the included `replace_HVACComply_repo.ps1` script from the ZIP. It uses the existing local Git clone path supplied for this project, verifies the `origin` URL, refuses to overwrite uncommitted work, fast-forwards from `origin/main`, preserves `.git`, replaces the tracked project files, and pushes a normal commit (no force push). Review the script before running it. It assumes the old local clone is at:
+- New source folder: `U:\5th-Semester\Web Development\Sem- Project\HvacComplyWeb_MVC_NET10_EXTENDED\HvacComplyWeb`
+- Existing local Git working folder: `U:\5th-Semester\Web Development\Sem-Project\HVAC-Comply-MVC-Minimal\HVAC-Comply-MVC-Minimal`
+- Target remote: `https://github.com/Umar-Gulzar-2/HVACComply-Web-Project.git`
 
-`U:\5th-Semester\Web Development\Sem-Project\HVAC-Comply-MVC-Minimal\HVAC-Comply-MVC-Minimal`
+Run `deployment\Replace-HVACComply-Web-Project.ps1` from an elevated or normal PowerShell window with Git installed. The script verifies the remote and source solution before deleting anything. It refuses to continue if the existing local Git working tree has uncommitted changes. Review the script before running it.
 
-and the new extracted source is at:
+## Build and smoke test
 
-`U:\5th-Semester\Web Development\Sem-Project\HvacComplyWeb_MVC_NET10_CRUD\HvacComplyWeb`
-
-If your folders are elsewhere, edit the two path variables at the top of the script. The commit message is `Deliverable 3 - HVAC Comply MVC .NET 10 CRUD + Generic Repository + SignalR + Azure - 03 December 2026`.
+This deliverable was source-reviewed and packaged in an environment without the .NET SDK or SQL Server, so a successful compile or live database test could not be run here. Install the .NET 10 SDK and SQL Server LocalDB on Windows, then run the checklist in `docs/TEST-CHECKLIST.md`. The app initializes its Identity and business schemas on first start. For the first local run use the Development launch profile so the sample data and demo accounts are seeded.
 
 
+# Extended architecture additions (D4)
+
+## Generic repository
+`Repositories/Interfaces/IRepository<T>.cs` defines reusable Dapper query, single-row and execute operations. `Repositories/Repository<T>.cs` implements it. `CompanyRepository` uses `IRepository<Company>`; project/equipment/service repositories retain specialized methods for joins and transactional workflows. This avoids an over-generalized repository for complex domain SQL.
+
+## ViewComponents
+- `DashboardStatsViewComponent` renders the four admin KPI cards.
+- `ReviewNotificationViewComponent` renders the open-case count and links to the existing Attention review page.
+No separate notification screen is created.
+
+## Sessions
+The Projects page stores the last status filter in ASP.NET Core Session. Returning to the Catalog restores the last selected filter for that browser session. Session middleware uses in-memory distributed storage for local single-instance deployment. For a multi-instance Azure deployment, configure a shared distributed session store (for example Azure Cache for Redis) or avoid relying on session affinity.
+
+## SignalR review updates
+`ReviewHub` groups Admin connections by company. When an administrator resolves a case, `AttentionController` broadcasts a `ReviewUpdated` event. The existing `Views/Attention/Index.cshtml` receives the event and displays a toast. The existing review screen remains the notification destination; no extra notification page is added. The SignalR browser client is loaded from jsDelivr on that page, so the browser needs internet access for the CDN asset.
+
+For Azure scale-out, set `Azure:SignalR:ConnectionString` in App Service Configuration to an Azure SignalR Service connection string. Without it, the app uses its own SignalR endpoint (suitable for local IIS/single instance).
+
+## In-memory cache
+The dashboard aggregates company, projects, equipment, service records, open cases and technician counts. `IMemoryCache` stores the composed dashboard model per company for 30 seconds. It is a short-lived performance cache, not permanent storage; updates can take up to 30 seconds to be reflected on the dashboard.
+
+## Authorization roles
+- `Admin`: manage company resources and technician accounts, export service records, and resolve attention cases.
+- `Technician`: access field workflow, install units, submit service visits, view records and review queue, and manage their own profile/password.
+- Both roles are authenticated and company-scoped. A technician cannot call admin-only CRUD endpoints merely by manually entering their URLs.
+
+## Admin dashboard design
+The admin-only Dashboard view has a modern AdminLTE-inspired management layout with a dark sidebar, KPI cards, operations overview, review queue, quick actions, and recent activity. The technician dashboard and existing teal field-work UI are kept separate and unchanged.
+
+# IIS local deployment (Windows)
+
+1. Install the **.NET 10 SDK** and the **.NET 10 ASP.NET Core Hosting Bundle** on the IIS machine.
+2. Open Windows Features → Internet Information Services and enable Web Management Tools, World Wide Web Services, Application Development Features → ASP.NET (not required for ASP.NET Core), and Common HTTP Features. ASP.NET Core is hosted by the ASP.NET Core Module installed by the Hosting Bundle.
+3. Ensure SQL Server Express/Developer or LocalDB is installed. For IIS, prefer SQL Server Express/Developer with a dedicated database login or Windows identity; LocalDB runs under a user profile and is not suitable for a normal IIS application-pool identity.
+4. Open PowerShell and change to the project folder:
+
+   ```powershell
+   cd "U:\5th-Semester\Web Development\Sem- Project\HvacComplyWeb_MVC_NET10_EXTENDED\HvacComplyWeb"
+   dotnet restore .\HvacComply.Web.sln
+   dotnet publish .\HvacComply.Web.csproj -c Release -o .\publish
+   ```
+
+5. Create the IIS folder `C:\inetpub\wwwroot\HvacComply`. Copy the contents of the `publish` folder into it.
+6. Open IIS Manager → Application Pools → Add Application Pool. Name it `HvacComplyPool`, choose **No Managed Code**, and use Integrated pipeline.
+7. Right-click Sites → Add Website. Set Site name `HvacComply`, physical path `C:\inetpub\wwwroot\HvacComply`, application pool `HvacComplyPool`, and bind to a free port such as `8085` for local testing.
+8. Give the app pool identity Modify permission only where required (normally the app folder if the app must write files; avoid broad permissions).
+9. Set the production SQL connection string outside source control. In IIS Configuration Editor or system environment variables, configure `ConnectionStrings__DefaultConnection`. Use a SQL Server database reachable by the IIS server and grant the app identity/login least-privilege access.
+10. Start the site and browse `http://localhost:8085`. Configure HTTPS binding and a trusted certificate before non-local use.
+11. For SignalR through IIS, enable WebSocket Protocol in Windows Features → IIS → World Wide Web Services → Application Development Features, then recycle the app pool.
+12. Set `DemoSeed:Enabled=false` in Production. Never use the demo seed password for a public deployment.
+
+## Azure deployment (Azure App Service + Azure SQL)
+
+1. Create an Azure SQL logical server and SQL database (for example `HvacComplyDb`). Configure firewall access for the App Service outbound IPs or use private networking.
+2. Create an Azure App Service (Windows) with the .NET 10 runtime stack. Choose an App Service plan that supports WebSockets.
+3. In Azure SQL Query Editor/SSMS, create the business tables using `Database/Schema.sql`. The Identity EF Core schema is initialized by the app's database initializer on first start; ensure the configured SQL identity can create/alter the required Identity tables, or apply equivalent EF migrations/schema provisioning as part of release.
+4. In App Service → Configuration → Application settings, set `ASPNETCORE_ENVIRONMENT=Production`, `DemoSeed__Enabled=false`, and any required settings. In Connection strings, add `DefaultConnection` with the Azure SQL connection string. Prefer Managed Identity for Azure SQL where configured; otherwise store credentials in Key Vault and reference them from App Service settings.
+5. Set `Azure:SignalR:ConnectionString` (App Service setting key `Azure__SignalR__ConnectionString`) to an Azure SignalR Service connection string if the app will scale beyond one instance. The project uses Azure SignalR Service when this value is present.
+6. Deploy from Visual Studio: right-click `HvacComply.Web` → Publish → Azure → Azure App Service (Windows) → select/create the app → Publish. Or use the Azure App Service deployment center/GitHub Actions after configuring secrets.
+7. In App Service → Configuration → General settings, enable WebSockets if using the app's self-hosted SignalR endpoint. With Azure SignalR Service, configure its allowed origins and connection string securely.
+8. Configure HTTPS-only, a custom domain/certificate if needed, Application Insights, backups, and health monitoring.
+9. Verify login, Admin/Technician authorization, CRUD, AJAX, SignalR review toast, session filter, and cache behavior on the deployed site.
+10. Keep secrets out of `appsettings.json` and GitHub. Use App Service settings/Key Vault. Never enable demo account seeding in production.
+
+Azure deployment requires an Azure subscription and Azure SQL/App Service resources; the project ZIP does not provision paid Azure resources automatically.

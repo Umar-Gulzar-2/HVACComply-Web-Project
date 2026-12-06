@@ -2,7 +2,7 @@ using HvacComply.Web.Models;
 
 namespace HvacComply.Web.Repositories.Interfaces;
 
-public interface IServiceRecordRepository : IRepository<ServiceRecord>
+public interface IServiceRecordRepository
 {
     Task<IReadOnlyList<ServiceRecord>> GetAllAsync(string companyId, string? query = null, string type = "all", string? technicianId = null);
     Task<IReadOnlyList<ServiceRecord>> GetForUnitAsync(string companyId, string unitNumber);

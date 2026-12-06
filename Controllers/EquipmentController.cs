@@ -107,8 +107,6 @@ public class EquipmentController(
     [HttpGet]
     public async Task<IActionResult> Install(string? projectId)
     {
-        projectId ??= HttpContext.Session.GetString("LastProjectId");
-        if (!string.IsNullOrWhiteSpace(projectId)) HttpContext.Session.SetString("LastProjectId", projectId);
         var vm = new InstallUnitViewModel
         {
             ProjectId = projectId ?? "",
@@ -136,7 +134,6 @@ public class EquipmentController(
             return View(model);
         }
 
-        HttpContext.Session.SetString("LastProjectId", project.Id);
         var sequence = await equipment.GetNextUnitSequenceAsync(CompanyId, DateTime.Today.Year);
         var unitNumber = $"HVAC-{DateTime.Today.Year}-{sequence:0000}";
         var unit = new AcUnit

@@ -12,23 +12,52 @@
 
     @if (isAdmin)
     {
-        <a asp-controller="Attention" asp-action="Index" class="attention-hero">
-            <div class="attention-number">@Model.OpenCases</div>
-            <div class="attention-copy"><strong>@(Model.OpenCases == 1 ? "case needs" : "cases need") review</strong><span>Tap to review and resolve</span></div>
-            <span class="hero-chevron">›</span>
-        </a>
-        <div class="stat-strip">
-            <div class="stat-cell"><strong>@Model.ActiveProjects</strong><span>Projects</span></div>
-            <div class="stat-cell"><strong>@Model.ActiveTechnicians</strong><span>Team</span></div>
-            <div class="stat-cell"><strong>@Model.Units</strong><span>Units</span></div>
-            <div class="stat-cell"><strong>@Model.Records</strong><span>Records</span></div>
-        </div>
-        <div class="section-heading"><span>MANAGE</span></div>
-        <div class="manage-grid">
-            <a class="manage-tile" asp-controller="Records" asp-action="Index"><span class="tile-icon navy">▤</span><strong>Service history</strong><small>By project · EPA report</small></a>
-            <a class="manage-tile" asp-controller="Projects" asp-action="Index"><span class="tile-icon navy">▦</span><strong>Catalog</strong><small>Sites and AC models</small></a>
-            <a class="manage-tile" asp-controller="Team" asp-action="Index"><span class="tile-icon navy">♙</span><strong>Technicians</strong><small>Accounts and access</small></a>
-            <a class="manage-tile" asp-controller="Attention" asp-action="Index"><span class="tile-icon amber">⚑</span><strong>Attention</strong><small>@Model.OpenCases open cases</small></a>
+        <div class="admin-dashboard-page">
+            <aside class="admin-sidebar">
+                <div class="admin-side-brand"><span class="admin-brand-mark">HC</span><div><strong>HVAC Comply</strong><small>ADMIN CONSOLE</small></div></div>
+                <div class="admin-side-label">WORKSPACE</div>
+                <a class="admin-side-link active" asp-controller="Dashboard" asp-action="Index"><span>⌂</span>Overview</a>
+                <a class="admin-side-link" asp-controller="Projects" asp-action="Index"><span>▦</span>Projects & sites</a>
+                <a class="admin-side-link" asp-controller="Equipment" asp-action="Models"><span>❄</span>AC models</a>
+                <a class="admin-side-link" asp-controller="Team" asp-action="Index"><span>♙</span>Technicians</a>
+                <div class="admin-side-label">COMPLIANCE</div>
+                <a class="admin-side-link" asp-controller="Records" asp-action="Index"><span>▤</span>Service records</a>
+                <a class="admin-side-link" asp-controller="Attention" asp-action="Index"><span>⚑</span>Review queue <b>@Model.OpenCases</b></a>
+                <div class="admin-side-label">ADMINISTRATION</div>
+                <a class="admin-side-link" asp-controller="Company" asp-action="Settings"><span>⚙</span>Company settings</a>
+                <a class="admin-side-link" asp-controller="Profile" asp-action="Index"><span>◉</span>My profile</a>
+                <div class="admin-sidebar-foot"><span class="admin-online-dot"></span> System workspace <small>Secure company access</small></div>
+            </aside>
+            <div class="admin-main-panel">
+                <div class="admin-topbar"><div><span class="admin-breadcrumb">Workspace / Overview</span><h1>Good @(DateTime.Now.Hour < 12 ? "morning" : DateTime.Now.Hour < 17 ? "afternoon" : "evening"), @firstName</h1><p>Here is your company operations snapshot for @DateTime.Now.ToString("dddd, MMMM d, yyyy").</p></div><div class="admin-topbar-actions"><span class="admin-date-pill">● Live workspace</span><a class="admin-primary-button" asp-controller="Attention" asp-action="Index">Review queue <span>→</span></a></div></div>
+                @await Component.InvokeAsync("DashboardStats", new { model = Model })
+                <div class="admin-content-grid">
+                    <section class="admin-panel admin-operations-panel">
+                        <div class="admin-panel-heading"><div><span class="admin-overline">OPERATIONS</span><h2>Company overview</h2><p>Current activity across your service operation.</p></div><span class="admin-panel-tag">@Model.Company.Name</span></div>
+                        <div class="admin-overview-row"><div class="admin-overview-icon blue">▦</div><div class="admin-overview-copy"><strong>Project locations</strong><span>Active service sites</span></div><b>@Model.ActiveProjects</b></div>
+                        <div class="admin-overview-row"><div class="admin-overview-icon purple">♙</div><div class="admin-overview-copy"><strong>Field technicians</strong><span>Active team accounts</span></div><b>@Model.ActiveTechnicians</b></div>
+                        <div class="admin-overview-row"><div class="admin-overview-icon cyan">❄</div><div class="admin-overview-copy"><strong>Installed equipment</strong><span>Tracked HVAC units</span></div><b>@Model.Units</b></div>
+                        <div class="admin-overview-row"><div class="admin-overview-icon green">▤</div><div class="admin-overview-copy"><strong>Service history</strong><span>Recorded service visits</span></div><b>@Model.Records</b></div>
+                    </section>
+                    <section class="admin-panel admin-review-panel">
+                        <div class="admin-panel-heading"><div><span class="admin-overline">ACTION REQUIRED</span><h2>Review queue</h2><p>Cases awaiting administrator attention.</p></div><span class="admin-review-icon">⚑</span></div>
+                        <div class="admin-review-number">@Model.OpenCases</div><div class="admin-review-caption">Open compliance case@(Model.OpenCases == 1 ? "" : "s")</div>
+                        <a class="admin-review-link" asp-controller="Attention" asp-action="Index">Open review workspace <span>→</span></a>
+                        <div class="admin-review-foot"><span class="admin-online-dot"></span> Review updates appear on the existing review screen.</div>
+                    </section>
+                </div>
+                <section class="admin-panel admin-quick-panel"><div class="admin-panel-heading"><div><span class="admin-overline">QUICK ACCESS</span><h2>Management tools</h2><p>Manage the core resources of your company.</p></div></div><div class="admin-quick-grid">
+                    <a asp-controller="Projects" asp-action="Create"><span class="quick-icon blue">＋</span><strong>Add project</strong><small>Create a service location</small><b>→</b></a>
+                    <a asp-controller="Equipment" asp-action="Models"><span class="quick-icon cyan">❄</span><strong>Manage AC models</strong><small>Add or update catalog models</small><b>→</b></a>
+                    <a asp-controller="Team" asp-action="Create"><span class="quick-icon purple">♙</span><strong>Add technician</strong><small>Create a field account</small><b>→</b></a>
+                    <a asp-controller="Records" asp-action="Index"><span class="quick-icon green">▤</span><strong>Service history</strong><small>Search and export records</small><b>→</b></a>
+                </div></section>
+                <section class="admin-panel admin-recent-panel"><div class="admin-panel-heading"><div><span class="admin-overline">LATEST ACTIVITY</span><h2>Recent service records</h2><p>Latest work logged by your field team.</p></div><a asp-controller="Records" asp-action="Index" class="admin-view-all">View all →</a></div>
+                    @if (Model.RecentRecords.Count == 0) { <div class="admin-empty">No service records yet. Activity will appear here when technicians submit their visits.</div> }
+                    else { @foreach (var record in Model.RecentRecords) { <a class="admin-record-row" asp-controller="Units" asp-action="Details" asp-route-id="@record.UnitNumber"><span class="admin-record-avatar">@(record.Technician.Length > 0 ? record.Technician[0].ToString().ToUpperInvariant() : "T")</span><span class="admin-record-main"><strong>@record.Type</strong><small>@record.ProjectName · Unit @record.UnitNumber</small></span><span class="admin-record-tech">@record.Technician</span><time>@record.ServiceDate.ToString("MMM d, yyyy")</time><b>→</b></a> } }
+                </section>
+                <div class="admin-footer-note">HVAC COMPLY <span>·</span> ADMINISTRATOR WORKSPACE</div>
+            </div>
         </div>
     }
     else

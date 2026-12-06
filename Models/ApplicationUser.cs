@@ -11,9 +11,3 @@ public class ApplicationUser : IdentityUser
     public string? EpaCertNumber { get; set; }
     public string? EpaCertOrg { get; set; }
 }
-
-public static class AppRoles
-{
-    public const string Admin = "Admin";
-    public const string Technician = "Technician";
-}

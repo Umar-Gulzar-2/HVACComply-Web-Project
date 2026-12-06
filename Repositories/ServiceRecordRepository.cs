@@ -5,7 +5,7 @@ using HvacComply.Web.Repositories.Interfaces;
 
 namespace HvacComply.Web.Repositories;
 
-public sealed class ServiceRecordRepository(IDbConnectionFactory factory) : Repository<ServiceRecord>(factory, "ServiceRecords"), IServiceRecordRepository
+public sealed class ServiceRecordRepository(IDbConnectionFactory factory) : IServiceRecordRepository
 {
     public async Task<IReadOnlyList<ServiceRecord>> GetAllAsync(string companyId, string? query = null, string type = "all", string? technicianId = null)
     {

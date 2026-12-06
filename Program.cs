@@ -1,9 +1,9 @@
 using HvacComply.Web.Data;
 using HvacComply.Web.Models;
-using HvacComply.Web.Hubs;
 using HvacComply.Web.Repositories;
 using HvacComply.Web.Repositories.Interfaces;
 using HvacComply.Web.Services;
+using HvacComply.Web.Hubs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,22 +43,19 @@ builder.Services.AddMemoryCache();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
-    options.Cookie.Name = "HvacComply.Session";
+    options.Cookie.Name = ".HvacComply.Session";
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
     options.IdleTimeout = TimeSpan.FromMinutes(30);
 });
-var signalR = builder.Services.AddSignalR();
-if (!string.IsNullOrWhiteSpace(builder.Configuration["Azure:SignalR:ConnectionString"]))
-    signalR.AddAzureSignalR();
+var signalRBuilder = builder.Services.AddSignalR();
+var azureSignalRConnection = builder.Configuration["Azure:SignalR:ConnectionString"];
+if (!string.IsNullOrWhiteSpace(azureSignalRConnection))
+    signalRBuilder.AddAzureSignalR(azureSignalRConnection);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IDbConnectionFactory, SqlConnectionFactory>();
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
-builder.Services.AddScoped<IRepository<Company>, CompanyRepository>();
-builder.Services.AddScoped<IRepository<Project>, ProjectRepository>();
-builder.Services.AddScoped<IRepository<AcModel>, EquipmentRepository>();
-builder.Services.AddScoped<IRepository<ServiceRecord>, ServiceRecordRepository>();
-builder.Services.AddScoped<IRepository<AttentionCase>, AttentionRepository>();
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<IEquipmentRepository, EquipmentRepository>();
 builder.Services.AddScoped<IServiceRecordRepository, ServiceRecordRepository>();
@@ -81,7 +78,7 @@ app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapHub<CompanyNotificationHub>("/hubs/company-notifications");
+app.MapHub<ReviewHub>("/hubs/review");
 
 app.MapControllerRoute(
     name: "default",

@@ -2,7 +2,7 @@ using HvacComply.Web.Models;
 
 namespace HvacComply.Web.Repositories.Interfaces;
 
-public interface IProjectRepository : IRepository<Project>
+public interface IProjectRepository
 {
     Task<IReadOnlyList<Project>> GetAllAsync(string companyId, string? query = null, string status = "all");
     Task<Project?> GetByIdAsync(string companyId, string id);

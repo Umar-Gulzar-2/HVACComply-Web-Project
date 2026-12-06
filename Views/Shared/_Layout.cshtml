@@ -25,6 +25,7 @@
                 <span class="role-label">@(isAdmin ? "Owner workspace" : "Field workspace")</span>
                 <span class="user-initials">@((User.FindFirst("full_name")?.Value ?? User.Identity?.Name ?? "U").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(x => x[0]).Take(2).Aggregate("", (a, b) => a + b))</span>
                 <span class="user-name">@User.FindFirst("full_name")?.Value</span>
+                @if (isAdmin) { @await Component.InvokeAsync("ReviewNotification", new { companyId = User.FindFirst("company_id")?.Value ?? "" }) }
             </div>
         </div>
         <nav class="workspace-nav" aria-label="Workspace navigation">
@@ -43,7 +44,6 @@
                     <a asp-controller="Records" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Records"?"active":"")">Records</a>
                     <a asp-controller="Attention" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Attention"?"active":"")">Review queue</a>
                 }
-                @await Component.InvokeAsync("Notifications")
                 <a asp-controller="Profile" asp-action="Index" class="nav-link nav-profile @(ViewContext.RouteData.Values["controller"]?.ToString()=="Profile"?"active":"")">Profile</a>
                 <form asp-controller="Account" asp-action="Logout" method="post" class="nav-logout">
                     @Html.AntiForgeryToken()
@@ -56,7 +56,6 @@
         @await Html.PartialAsync("_FlashMessages")
         @RenderBody()
     </main>
-    <div id="live-notification" class="live-notification" role="status" aria-live="polite" hidden></div>
     <footer class="app-footer">HVAC Comply <span>·</span> Service history built to stay readable.</footer>
     <nav class="mobile-nav" aria-label="Mobile navigation">
         <a asp-controller="Dashboard" asp-action="Index"><span>⌂</span>Home</a>
@@ -71,7 +70,6 @@ else
     @await Html.PartialAsync("_FlashMessages")
     <main class="auth-main">@RenderBody()</main>
 }
-<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@10.0.0/dist/browser/signalr.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>

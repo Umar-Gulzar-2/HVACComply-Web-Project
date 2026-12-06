@@ -3,15 +3,14 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace HvacComply.Web.Hubs;
 
-[Authorize]
-public sealed class CompanyNotificationHub : Hub
+[Authorize(Roles = "Admin")]
+public sealed class ReviewHub : Hub
 {
     public override async Task OnConnectedAsync()
     {
         var companyId = Context.User?.FindFirst("company_id")?.Value;
         if (!string.IsNullOrWhiteSpace(companyId))
-            await Groups.AddToGroupAsync(Context.ConnectionId, $"company:{companyId}");
-
+            await Groups.AddToGroupAsync(Context.ConnectionId, $"company:{companyId}:admins");
         await base.OnConnectedAsync();
     }
 }

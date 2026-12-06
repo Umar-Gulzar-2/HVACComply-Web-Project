@@ -85,13 +85,12 @@ Sign in as `marcus@summitcommercial.example` (Development seed password: `Demo@1
 **Destructive-delete note:** project and AC model deletion is a permanent cascade. Never use real compliance records for delete testing. Use a disposable local database and sample records. Technician deletion does not delete historical service-record text; it clears the Identity account reference only.
 
 
-## Additional feature checks
-
-- [ ] Sign in as Admin and Technician in two browser sessions for the same company.
-- [ ] Confirm the shared navbar Notifications View Component displays the current open-attention count.
-- [ ] Resolve an attention case as Admin; confirm the count refreshes without manually reloading the other browser session.
-- [ ] Save a technician service record; confirm the other connected company session receives a live notification event and the badge stays accurate.
-- [ ] Visit a project edit page, then open Equipment → Install without a project query parameter; confirm the last project is preselected.
-- [ ] Confirm the open-attention count is served from memory cache and is refreshed after resolving a case.
-- [ ] Review `IRepository<T>` / `Repository<T>` and confirm specialized repositories still use company-scoped methods for user-facing CRUD.
-- [ ] For Azure deployment, set `ConnectionStrings__DefaultConnection` and optionally `Azure__SignalR__ConnectionString` in App Service settings; verify no credentials are committed.
+## D4 architecture checks
+- [ ] Confirm `IRepository<Company>` is injected into `CompanyRepository` and company queries work.
+- [ ] Open Projects, change status filter to Active, navigate away and return; session restores the last filter.
+- [ ] Open dashboard twice within 30 seconds; dashboard data uses the per-company memory cache. Wait 30 seconds and reload to verify expiry.
+- [ ] Open Attention in two Admin browser sessions for the same company. Resolve a case in one; the other receives a SignalR toast without opening a separate notification page.
+- [ ] Verify ReviewNotification component links to the existing Attention page and displays open count.
+- [ ] Verify admin dashboard has dark management sidebar and KPI/operations panels. Verify technician dashboard retains the original teal field layout.
+- [ ] Verify Admin can manage technicians/projects/AC models and Technician receives HTTP 403/AccessDenied for those endpoints.
+- [ ] Verify company A users cannot access company B records by changing route IDs.

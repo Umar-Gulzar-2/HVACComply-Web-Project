@@ -1,11 +1,9 @@
 namespace HvacComply.Web.Repositories.Interfaces;
 
-/// <summary>Basic Dapper CRUD contract for simple entities.</summary>
+/// <summary>Reusable Dapper data-access operations shared by entity repositories.</summary>
 public interface IRepository<T> where T : class
 {
-    Task<IReadOnlyList<T>> GetAllAsync();
-    Task<T?> GetByIdAsync(string id);
-    Task<int> InsertAsync(T entity);
-    Task<int> UpdateEntityAsync(T entity);
-    Task<int> DeleteEntityAsync(string id);
+    Task<IReadOnlyList<T>> QueryAsync(string sql, object? parameters = null);
+    Task<T?> QuerySingleOrDefaultAsync(string sql, object? parameters = null);
+    Task<int> ExecuteAsync(string sql, object? parameters = null);
 }
