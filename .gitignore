@@ -1,0 +1,17 @@
+.vs/
+**/bin/
+**/obj/
+**/publish/
+*.user
+*.suo
+*.log
+logs/
+*.db
+appsettings.Local.json
+appsettings.Development.json
+appsettings.Production.json
+.env
+.env.*
+*.publishsettings
+
+publish-validation/

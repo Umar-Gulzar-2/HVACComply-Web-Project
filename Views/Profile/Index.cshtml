@@ -1,0 +1,38 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Profile";
+}
+<section class="page-wrap narrow-wrap">
+    <div class="page-heading"><div><div class="eyebrow">YOUR ACCOUNT</div><h1>Profile</h1><p>Your sign-in identity, contact details and certification.</p></div></div>
+    <div class="profile-identity"><span class="profile-avatar">@string.Concat(Model.FullName.Split(' ',StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x=>x[0]))</span><div><strong>@Model.FullName</strong><small>@Model.Email</small><span class="badge badge-info">@Model.RoleName</span></div></div>
+    <form asp-action="Update" method="post" class="form-card">
+        @Html.AntiForgeryToken()<input asp-for="Email" type="hidden" /><input asp-for="RoleName" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="subsection-heading">CONTACT</div>
+        <label asp-for="FullName">Full name</label><input asp-for="FullName" class="form-control" />
+        <label asp-for="PhoneNumber">Phone</label><input asp-for="PhoneNumber" class="form-control" placeholder="(214) 555-0100" />
+        @if(User.IsInRole(AppRoles.Technician))
+        {
+            <div class="subsection-heading">EPA 608 CERTIFICATION</div>
+            <label asp-for="EpaCertType">Certification type</label><select asp-for="EpaCertType" class="form-control"><option value="">Not on file</option><option>Type I</option><option>Type II</option><option>Type III</option><option>Universal</option></select>
+            <label asp-for="EpaCertNumber">Certification number</label><input asp-for="EpaCertNumber" class="form-control" />
+            <label asp-for="EpaCertOrg">Issued by</label><input asp-for="EpaCertOrg" class="form-control" />
+        }
+        <div class="form-actions"><span></span><button type="submit" class="btn btn-primary">Save profile</button></div>
+    </form>
+    <div class="info-card">
+        <div class="subsection-heading">COMPANY</div>
+        <div class="detail-cell"><span>Company</span><strong>@Model.Company.Name</strong></div>
+        <div class="detail-cell"><span>Address</span><strong>@Model.Company.Address</strong></div>
+        <div class="detail-cell"><span>Office phone</span><strong>@Model.Company.Phone</strong></div>
+        <div class="detail-cell"><span>Office email</span><strong>@Model.Company.Email</strong></div>
+    </div>
+    <form asp-action="ChangePassword" method="post" class="form-card">
+        @Html.AntiForgeryToken()<div class="subsection-heading">CHANGE PASSWORD</div>
+        <label for="CurrentPassword">Current password</label><input name="CurrentPassword" id="CurrentPassword" type="password" class="form-control" autocomplete="current-password" required />
+        <label for="NewPassword">New password</label><input name="NewPassword" id="NewPassword" type="password" class="form-control" autocomplete="new-password" minlength="8" required />
+        <label for="ConfirmPassword">Confirm new password</label><input name="ConfirmPassword" id="ConfirmPassword" type="password" class="form-control" autocomplete="new-password" required />
+        <div class="form-actions"><span></span><button type="submit" class="btn btn-secondary">Change password</button></div>
+    </form>
+    <form asp-controller="Account" asp-action="Logout" method="post" class="logout-inline">@Html.AntiForgeryToken()<button class="btn btn-danger-soft" type="submit">Sign out</button></form>
+</section>

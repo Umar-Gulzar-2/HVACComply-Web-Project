@@ -1,0 +1,18 @@
+@model TeamPageViewModel
+@{
+    ViewData["Title"] = "Technicians";
+}
+<section class="page-wrap">
+    @Html.AntiForgeryToken()
+    <div class="page-heading"><div><div class="eyebrow">PEOPLE & ACCESS</div><h1>Technicians</h1><p>Accounts and EPA 608 credentials for your field team.</p></div><a asp-action="Create" class="btn btn-primary">＋ Add technician</a></div>
+    <div class="stat-strip slim-stat"><div class="stat-cell"><strong>@Model.Technicians.Count(x=>x.Status=="active")</strong><span>Active</span></div><div class="stat-cell"><strong>@Model.Technicians.Count(x=>x.Status!="active")</strong><span>Inactive</span></div><div class="stat-cell"><strong>@Model.Technicians.Count</strong><span>Total accounts</span></div></div>
+    <div class="section-heading"><span>TEAM ROSTER (@Model.Technicians.Count)</span></div>
+    <div class="list-card">
+    @foreach(var t in Model.Technicians)
+    {
+        <div class="catalog-row"><span class="avatar">@string.Concat(t.FullName.Split(' ',StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x=>x[0]))</span><div class="row-main"><div class="row-title-line"><strong>@t.FullName</strong><span class="badge @(t.Status=="active"?"badge-success":"badge-neutral")">@(t.Status=="active"?"Active":"Inactive")</span></div><small>@t.Email @if(!string.IsNullOrWhiteSpace(t.PhoneNumber)){<span> · @t.PhoneNumber</span>}</small><div class="micro-facts">@if(!string.IsNullOrWhiteSpace(t.EpaCertType)){<span>EPA 608 · @t.EpaCertType</span>}else{<span>No certification on file</span>}</div></div><div class="row-actions"><a asp-action="Edit" asp-route-id="@t.Id" class="text-action">Edit</a><button type="button" class="text-action" data-post-url="@Url.Action("ToggleStatus")" data-id="@t.Id" data-confirm="@(t.Status=="active"?"Deactivate this technician? They will not be able to sign in.":"Reactivate this technician?")">@(t.Status=="active"?"Deactivate":"Reactivate")</button><button type="button" class="text-action danger-action" data-post-url="@Url.Action("Delete")" data-id="@t.Id" data-confirm="Permanently delete this technician login? This cannot be undone. Historical service records will remain, with the account link removed.">Delete permanently</button></div></div>
+    }
+    @if(Model.Technicians.Count==0){<div class="empty-state"><strong>No technicians yet</strong><p>Add a technician to give them their own sign-in.</p></div>}
+    </div>
+    <p class="helper-note">Service records remain on file if a technician account is deactivated. Use Delete permanently only when the account should be removed entirely. Its historical service records remain with the technician name saved on the record.</p>
+</section>

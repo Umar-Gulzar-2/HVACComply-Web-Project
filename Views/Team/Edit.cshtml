@@ -1,0 +1,20 @@
+@model TechnicianEditViewModel
+@{
+    ViewData["Title"] = "Edit technician";
+}
+<section class="page-wrap narrow-wrap">
+    <a asp-action="Index" class="back-link">‹ Technicians</a>
+    <div class="page-heading"><div><div class="eyebrow">TEAM ACCOUNT</div><h1>Edit technician</h1><p>Update this technician's account details and EPA 608 credentials.</p></div></div>
+    <form asp-action="Edit" method="post" class="form-card" data-ajax-form>
+        @Html.AntiForgeryToken()<input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="FullName">Full name</label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="field-error"></span>
+        <label asp-for="Email">Email / sign-in username</label><input asp-for="Email" class="form-control" type="email" /><span asp-validation-for="Email" class="field-error"></span>
+        <label asp-for="PhoneNumber">Phone <span class="optional">OPTIONAL</span></label><input asp-for="PhoneNumber" class="form-control" />
+        <label asp-for="EpaCertType">EPA certification type <span class="optional">OPTIONAL</span></label><input asp-for="EpaCertType" class="form-control" placeholder="Universal, Type II, etc." />
+        <label asp-for="EpaCertNumber">EPA certification number <span class="optional">OPTIONAL</span></label><input asp-for="EpaCertNumber" class="form-control" />
+        <label asp-for="EpaCertOrg">Certifying organization <span class="optional">OPTIONAL</span></label><input asp-for="EpaCertOrg" class="form-control" />
+        <div class="form-actions"><a asp-action="Index" class="btn btn-secondary">Cancel</a><button class="btn btn-primary" type="submit">Save changes</button></div>
+        <div class="ajax-message" aria-live="polite"></div>
+    </form>
+</section>

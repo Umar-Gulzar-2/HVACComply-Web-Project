@@ -1,0 +1,18 @@
+@model RecordsPageViewModel
+@{
+    ViewData["Title"] = User.IsInRole(AppRoles.Admin) ? "Service history" : "Records";
+}
+<section class="page-wrap">
+    <div class="page-heading"><div><div class="eyebrow">SERVICE LOG</div><h1>@(User.IsInRole(AppRoles.Admin)?"Service history":"Records")</h1><p>@(User.IsInRole(AppRoles.Admin)?"Every visit logged by your field team, newest first.":"Every visit the team has logged, newest first.")</p></div>@if(User.IsInRole(AppRoles.Admin)){<a asp-action="Export" class="btn btn-secondary">↓ Export report</a>}else{<a asp-controller="Service" asp-action="Create" class="btn btn-primary">＋ Log a visit</a>}</div>
+    <div class="stat-strip slim-stat"><div class="stat-cell"><strong>@Model.Records.Count</strong><span>Matching records</span></div><div class="stat-cell"><strong>@Model.Records.Count(x=>x.Type=="Refrigerant Service")</strong><span>Refrigerant visits</span></div><div class="stat-cell"><strong>@Model.Records.Count(x=>x.Type=="Installation")</strong><span>Installations</span></div></div>
+    <form method="get" class="filter-bar"><input name="q" value="@Model.Query" class="form-control search-input" placeholder="Search unit, project, technician…" /><select name="type" class="form-control filter-select"><option value="all">All types</option>@foreach(var type in new[]{"Maintenance","Repair","Refrigerant Service","Replacement","Installation"}){<option value="@type" selected="@(Model.Type == type ? "selected" : null)">@type</option>}</select><button class="btn btn-secondary" type="submit">Filter</button></form>
+    <div class="section-heading"><span>VISITS · NEWEST FIRST</span></div>
+    <div class="list-card">
+    @foreach(var r in Model.Records)
+    {
+        <a class="record-row" asp-controller="Units" asp-action="Details" asp-route-id="@r.UnitNumber"><span class="row-icon @(r.Type=="Refrigerant Service"?"amber":"teal")">@(r.Type=="Repair"?"⚒":r.Type=="Refrigerant Service"?"❄":r.Type=="Installation"?"＋":"▤")</span><span class="row-main"><strong>@r.Type — @r.UnitNumber</strong><small>@r.ProjectName · @r.Technician</small><span class="record-excerpt">@r.WorkPerformed</span><em>@r.ServiceDate.ToString("MMM d, yyyy") @if(r.RefrigerantAdded!="0 lbs" && r.RefrigerantAdded!="—"){<b>· @r.RefrigerantAdded added</b>}</em></span><span class="chevron">›</span></a>
+    }
+    @if(Model.Records.Count==0){<div class="empty-state"><div class="empty-icon">▤</div><strong>No visits recorded yet</strong><p>New service entries will appear here.</p></div>}
+    </div>
+    @if(User.IsInRole(AppRoles.Technician)){<div class="bottom-action"><a asp-controller="Service" asp-action="Create" class="btn btn-primary btn-wide">＋ Log a service visit</a></div>}
+</section>

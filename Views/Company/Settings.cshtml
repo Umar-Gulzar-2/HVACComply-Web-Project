@@ -1,0 +1,24 @@
+@model CompanySettingsViewModel
+@{
+    ViewData["Title"] = "Company settings";
+}
+<section class="page-wrap narrow-wrap">
+    <div class="page-heading"><div><div class="eyebrow">WORKSPACE SETTINGS</div><h1>Company details</h1><p>Company information shown across your service workspace.</p></div></div>
+    <form asp-action="Settings" method="post" class="form-card">
+        @Html.AntiForgeryToken()<input asp-for="Id" type="hidden" /><div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="subsection-heading">COMPANY</div>
+        <label asp-for="Name">Company name</label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="field-error"></span>
+        <label asp-for="Ein">EIN / Tax ID</label><input asp-for="Ein" class="form-control" placeholder="12-3456789" />
+        <label asp-for="TechnicianCount">Number of technicians</label><input asp-for="TechnicianCount" type="number" min="0" class="form-control" />
+        <div class="subsection-heading">CONTACT</div>
+        <label asp-for="ContactName">Owner / primary contact</label><input asp-for="ContactName" class="form-control" />
+        <label asp-for="Email">Email</label><input asp-for="Email" class="form-control" />
+        <label asp-for="Phone">Phone</label><input asp-for="Phone" class="form-control" />
+        <label asp-for="Website">Website</label><input asp-for="Website" class="form-control" placeholder="summithvac.com" />
+        <div class="subsection-heading">ADDRESS</div>
+        <label asp-for="Address">Business address</label><textarea asp-for="Address" class="form-control" rows="2"></textarea>
+        <div class="subsection-heading">EPA SECTION 608</div>
+        <label asp-for="EpaCertifications">Company EPA certifications</label><input asp-for="EpaCertifications" class="form-control" placeholder="Universal — Type I, II, III" />
+        <div class="form-actions"><span></span><button type="submit" class="btn btn-primary">Save changes</button></div>
+    </form>
+</section>

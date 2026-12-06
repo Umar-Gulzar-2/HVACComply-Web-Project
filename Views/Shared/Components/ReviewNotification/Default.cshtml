@@ -1,0 +1,6 @@
+@model int
+<a class="review-notification" asp-controller="Attention" asp-action="Index" title="Open review queue" aria-label="Review queue, @Model open cases">
+    <span class="review-notification-icon">♧</span>
+    <span>Review queue</span>
+    @if (Model > 0) { <strong class="review-notification-count">@Model</strong> }
+</a>

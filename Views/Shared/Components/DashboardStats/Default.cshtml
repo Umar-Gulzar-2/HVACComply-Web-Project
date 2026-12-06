@@ -1,0 +1,7 @@
+@model DashboardViewModel
+<div class="admin-kpi-grid">
+    <article class="admin-kpi"><span class="admin-kpi-icon icon-blue">▦</span><div><small>Active projects</small><strong>@Model.ActiveProjects</strong><em>Managed locations</em></div></article>
+    <article class="admin-kpi"><span class="admin-kpi-icon icon-violet">♙</span><div><small>Active technicians</small><strong>@Model.ActiveTechnicians</strong><em>Field team members</em></div></article>
+    <article class="admin-kpi"><span class="admin-kpi-icon icon-cyan">❄</span><div><small>Installed units</small><strong>@Model.Units</strong><em>Equipment portfolio</em></div></article>
+    <article class="admin-kpi"><span class="admin-kpi-icon icon-green">▤</span><div><small>Service records</small><strong>@Model.Records</strong><em>Compliance history</em></div></article>
+</div>

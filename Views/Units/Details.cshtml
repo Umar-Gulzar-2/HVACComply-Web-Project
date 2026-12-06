@@ -1,0 +1,29 @@
+@model AcUnit
+@{
+    ViewData["Title"] = "Appliance details";
+    var history = ViewBag.History as IReadOnlyList<ServiceRecord> ?? Array.Empty<ServiceRecord>();
+}
+<section class="page-wrap">
+    <a asp-controller="Records" asp-action="Index" class="back-link">‹ Back to records</a>
+    <div class="unit-hero"><div class="unit-symbol">❄</div><div><div class="eyebrow">APPLIANCE REGISTER</div><h1>@Model.Manufacturer @Model.ModelName</h1><p>@Model.UnitNumber · @Model.EquipmentType</p><span class="badge @(Model.Status=="active"?"badge-success":"badge-neutral")">@(Model.Status=="active"?"Active":"Inactive")</span></div></div>
+    <div class="detail-grid">
+        <div class="detail-cell"><span>Job site</span><strong>@Model.ProjectName</strong></div>
+        <div class="detail-cell"><span>Serial number</span><strong>@Model.SerialNumber</strong></div>
+        <div class="detail-cell"><span>Installed</span><strong>@Model.InstallDate.ToString("MMM d, yyyy")</strong></div>
+        <div class="detail-cell"><span>Refrigerant</span><strong>@Model.Refrigerant</strong></div>
+        <div class="detail-cell"><span>Full charge</span><strong>@Model.FullCharge</strong></div>
+        <div class="detail-cell"><span>Last service</span><strong>@(Model.LastService ?? "No service visit yet")</strong></div>
+    </div>
+    @if(User.IsInRole(AppRoles.Technician) && Model.Status=="active")
+    {
+        <div class="bottom-action"><a asp-controller="Service" asp-action="Create" asp-route-unitId="@Model.Id" asp-route-projectId="@Model.ProjectId" class="btn btn-primary btn-wide">＋ Log a service visit</a></div>
+    }
+    <div class="section-heading"><span>SERVICE HISTORY (@history.Count visit@(history.Count==1?"":"s"))</span></div>
+    <div class="list-card">
+    @foreach(var r in history.OrderByDescending(x=>x.ServiceDate))
+    {
+        <article class="history-record"><div class="row-title-line"><strong>@r.Type</strong><span class="date-label">@r.ServiceDate.ToString("MMM d, yyyy")</span></div><small>@r.Technician</small><p>@r.WorkPerformed</p><div class="micro-facts"><span>Refrigerant added: @r.RefrigerantAdded</span></div>@if(!string.IsNullOrWhiteSpace(r.Notes)){<div class="record-note">@r.Notes</div>}</article>
+    }
+    @if(history.Count==0){<div class="empty-state"><strong>No history yet</strong><p>The installation entry will appear after registration.</p></div>}
+    </div>
+</section>

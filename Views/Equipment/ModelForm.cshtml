@@ -1,0 +1,18 @@
+@model ModelFormViewModel
+@{
+    ViewData["Title"] = "Edit AC model";
+}
+<section class="page-wrap narrow-wrap">
+    <a asp-action="Models" class="back-link">‹ AC models</a>
+    <div class="page-heading"><div><div class="eyebrow">EQUIPMENT CATALOG</div><h1>Edit AC model</h1><p>Update the specifications used when technicians install equipment.</p></div></div>
+    <form asp-action="EditModel" method="post" class="form-card" data-ajax-form>
+        @Html.AntiForgeryToken()<input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="Manufacturer">Manufacturer</label><input asp-for="Manufacturer" class="form-control" placeholder="e.g. Carrier" /><span asp-validation-for="Manufacturer" class="field-error"></span>
+        <label asp-for="Model">Model</label><input asp-for="Model" class="form-control" placeholder="e.g. 48TC*24" /><span asp-validation-for="Model" class="field-error"></span>
+        <label asp-for="EquipmentType">Equipment type</label><select asp-for="EquipmentType" class="form-control"><option>Rooftop Unit</option><option>Split System</option><option>VRF</option><option>Chiller</option><option>Other</option></select>
+        <label asp-for="Capacity">Capacity <span class="optional">OPTIONAL</span></label><input asp-for="Capacity" class="form-control" placeholder="20 tons" />
+        <div class="form-actions"><a asp-action="Models" class="btn btn-secondary">Cancel</a><button class="btn btn-primary" type="submit">Save changes</button></div>
+        <div class="ajax-message" aria-live="polite"></div>
+    </form>
+</section>

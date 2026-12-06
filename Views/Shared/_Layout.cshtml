@@ -1,0 +1,76 @@
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var pageTitle = ViewData["Title"]?.ToString() ?? "HVAC Comply";
+    var rootClass = isAdmin ? "role-admin" : "role-tech";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle · HVAC Comply</title>
+    <link rel="icon" type="image/png" href="~/images/logo-mark.png" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="@rootClass @(signedIn ? "app-shell" : "auth-shell")">
+<div class="hidden">@Html.AntiForgeryToken()</div>
+@if (signedIn)
+{
+    <header class="app-header">
+        <div class="header-inner">
+            <a class="wordmark" asp-controller="Dashboard" asp-action="Index">HVAC <span>COMPLY</span></a>
+            <div class="header-user">
+                <span class="role-label">@(isAdmin ? "Owner workspace" : "Field workspace")</span>
+                <span class="user-initials">@((User.FindFirst("full_name")?.Value ?? User.Identity?.Name ?? "U").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(x => x[0]).Take(2).Aggregate("", (a, b) => a + b))</span>
+                <span class="user-name">@User.FindFirst("full_name")?.Value</span>
+                @if (isAdmin) { @await Component.InvokeAsync("ReviewNotification", new { companyId = User.FindFirst("company_id")?.Value ?? "" }) }
+            </div>
+        </div>
+        <nav class="workspace-nav" aria-label="Workspace navigation">
+            <div class="nav-inner">
+                <a asp-controller="Dashboard" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Dashboard"?"active":"")">Home</a>
+                @if (isAdmin)
+                {
+                    <a asp-controller="Records" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Records"?"active":"")">Service history</a>
+                    <a asp-controller="Projects" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Projects"?"active":"")">Catalog</a>
+                    <a asp-controller="Team" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Team"?"active":"")">Technicians</a>
+                    <a asp-controller="Attention" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Attention"?"active":"")">Attention</a>
+                    <a asp-controller="Company" asp-action="Settings" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Company"?"active":"")">Company</a>
+                }
+                else
+                {
+                    <a asp-controller="Records" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Records"?"active":"")">Records</a>
+                    <a asp-controller="Attention" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Attention"?"active":"")">Review queue</a>
+                }
+                <a asp-controller="Profile" asp-action="Index" class="nav-link nav-profile @(ViewContext.RouteData.Values["controller"]?.ToString()=="Profile"?"active":"")">Profile</a>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="nav-logout">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="nav-link nav-logout-button">Sign out</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+    <main class="app-main">
+        @await Html.PartialAsync("_FlashMessages")
+        @RenderBody()
+    </main>
+    <footer class="app-footer">HVAC Comply <span>·</span> Service history built to stay readable.</footer>
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+        <a asp-controller="Dashboard" asp-action="Index"><span>⌂</span>Home</a>
+        <a asp-controller="Records" asp-action="Index"><span>▤</span>@(isAdmin ? "History" : "Records")</a>
+        @if (isAdmin) { <a asp-controller="Projects" asp-action="Index"><span>▦</span>Catalog</a> }
+        else { <a asp-controller="Attention" asp-action="Index"><span>⚑</span>Review</a> }
+        <a asp-controller="Profile" asp-action="Index"><span>◉</span>Profile</a>
+    </nav>
+}
+else
+{
+    @await Html.PartialAsync("_FlashMessages")
+    <main class="auth-main">@RenderBody()</main>
+}
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

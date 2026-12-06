@@ -1,0 +1,24 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+<section class="auth-cardless">
+    <div class="auth-logo"><img src="~/images/logo-mark.png" alt="HVAC Comply" /></div>
+    <div class="eyebrow center">HVAC COMPLY</div>
+    <h1>Welcome back</h1>
+    <p class="auth-subtitle">Sign in to continue to your company workspace.</p>
+    <form asp-action="Login" method="post" class="stack-form">
+        @Html.AntiForgeryToken()
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control" placeholder="you@company.com" autocomplete="username" />
+        <span asp-validation-for="Email" class="field-error"></span>
+        <label asp-for="Password"></label>
+        <input asp-for="Password" class="form-control" placeholder="Enter your password" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+        <label class="check-row"><input asp-for="RememberMe" /> Keep me signed in</label>
+        <button class="btn btn-primary btn-wide" type="submit">Sign in <span>→</span></button>
+    </form>
+    <p class="auth-footer">New company? <a asp-action="Register">Create your company account</a></p>
+</section>

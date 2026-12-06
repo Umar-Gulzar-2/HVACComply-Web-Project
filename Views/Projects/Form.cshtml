@@ -1,0 +1,17 @@
+@model ProjectFormViewModel
+@{
+    ViewData["Title"] = Model.Id is null ? "Add project" : "Edit project";
+}
+<section class="page-wrap narrow-wrap">
+    <a asp-action="Index" class="back-link">‹ All projects</a>
+    <div class="page-heading"><div><div class="eyebrow">JOB SITE</div><h1>@(Model.Id is null ? "Add project" : "Edit project")</h1><p>Keep the site name and address clear for field technicians.</p></div></div>
+    <form asp-action="@(Model.Id is null ? "Create" : "Edit")" method="post" class="form-card @(Model.Id is null ? "" : "")" data-ajax-form>
+        @Html.AntiForgeryToken()<input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="Name">Project name</label><input asp-for="Name" class="form-control" placeholder="e.g. Riverside Office Tower" /><span asp-validation-for="Name" class="field-error"></span>
+        <label asp-for="Address">Address</label><input asp-for="Address" class="form-control" placeholder="Street, City, State" /><span asp-validation-for="Address" class="field-error"></span>
+        <label asp-for="Contact">Site contact <span class="optional">OPTIONAL</span></label><input asp-for="Contact" class="form-control" placeholder="e.g. Facilities — D. Chen" />
+        <div class="form-actions"><a asp-action="Index" class="btn btn-secondary">Cancel</a><button class="btn btn-primary" type="submit">@(Model.Id is null ? "Add project" : "Save changes")</button></div>
+        <div class="ajax-message" aria-live="polite"></div>
+    </form>
+</section>

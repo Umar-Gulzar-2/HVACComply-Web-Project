@@ -1,0 +1,20 @@
+@model TechnicianFormViewModel
+@{
+    ViewData["Title"] = "Add technician";
+}
+<section class="page-wrap narrow-wrap">
+    <a asp-action="Index" class="back-link">‹ Technicians</a>
+    <div class="page-heading"><div><div class="eyebrow">TEAM ACCOUNT</div><h1>Add technician</h1><p>Create a secure sign-in for a field technician.</p></div></div>
+    <form asp-action="Create" method="post" class="form-card" data-ajax-form>
+        @Html.AntiForgeryToken()<div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="FullName">Full name</label><input asp-for="FullName" class="form-control" placeholder="e.g. James Rivera" /><span asp-validation-for="FullName" class="field-error"></span>
+        <label asp-for="Email">Email</label><input asp-for="Email" class="form-control" placeholder="name@company.com" /><span asp-validation-for="Email" class="field-error"></span>
+        <label asp-for="PhoneNumber">Phone <span class="optional">OPTIONAL</span></label><input asp-for="PhoneNumber" class="form-control" placeholder="(214) 555-0100" />
+        <label asp-for="TemporaryPassword">Temporary password</label><input asp-for="TemporaryPassword" class="form-control" autocomplete="new-password" /><span class="field-hint">At least 8 characters and include upper/lowercase letters, a number and a symbol.</span>
+        <label asp-for="EpaCertType">EPA certification type <span class="optional">OPTIONAL</span></label><input asp-for="EpaCertType" class="form-control" placeholder="Universal, Type II, etc." />
+        <label asp-for="EpaCertNumber">EPA certification number <span class="optional">OPTIONAL</span></label><input asp-for="EpaCertNumber" class="form-control" />
+        <label asp-for="EpaCertOrg">Certifying organization <span class="optional">OPTIONAL</span></label><input asp-for="EpaCertOrg" class="form-control" />
+        <div class="form-actions"><a asp-action="Index" class="btn btn-secondary">Cancel</a><button class="btn btn-primary" type="submit">Create account</button></div>
+        <div class="ajax-message" aria-live="polite"></div>
+    </form>
+</section>
